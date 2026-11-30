@@ -158,7 +158,7 @@ export default class DiscordClient {
 
         // Leave unapproved guilds
         if (config.private) {
-            this.checkGuilds();
+            // this.checkGuilds();
         };
     };
 
