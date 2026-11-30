@@ -1,4 +1,4 @@
-import { ChatInputCommandInteraction, MessageFlags, ContainerComponent, InteractionReplyOptions, MessageComponent, User } from 'discord.js';
+import { ChatInputCommandInteraction, MessageFlags, ContainerComponent, InteractionReplyOptions, MessageComponent, TextChannel, User } from 'discord.js';
 import crypto from 'crypto';
 import DiscordClient from '../../core/Bot';
 import { Document } from 'mongoose';
@@ -157,14 +157,109 @@ export default class TriviaSession {
         return question;
     };
 
+    public async feedback(endMessage: any): Promise<void> {
+        const modal = {
+            custom_id: `${this.session.id}:feedback`,
+            title: 'Submit Feedback',
+            components: [
+                {
+                    type: 18,
+                    label: 'Category',
+                    component: {
+                        type: 3,
+                        custom_id: `${this.session.id}:feedback_category`,
+                        placeholder: 'Select the category most relevant to your feedback.',
+                        options: [
+                            {
+                                label: 'Outdated question or answer',
+                                value: 'outdated',
+                                description: 'Is a question or answer outdated or incorrect? Let us know!',
+                            },
+                            {
+                                label: 'Suggest a question',
+                                value: 'suggestion',
+                                description: 'Have an idea for an additional question? Let us know!',
+                            },
+                            {
+                                label: 'Bug Report',
+                                value: 'bug',
+                                description: 'Use this category to report bugs or any other issues you encountered.',
+                            },
+                            {
+                                label: 'Other',
+                                value: 'other',
+                                description: 'For feedback that doesn\'t fit any of the other categories.',
+                            },
+                        ]
+                    }
+                },
+                {
+                    type: 18,
+                    label: 'Comments',
+                    description: 'Anything you type in the box below will be sent to the developers.',
+                    component: {
+                        type: 4,
+                        custom_id: `${this.session.id}:feedback_comments`,
+                        style: 2,
+                        min_length: 20,
+                        max_length: 4000,
+                        placeholder: 'Write your feedback here.',
+                        required: true
+                    }
+                }
+            ]
+        };
+
+        try {
+            let buttonInteraction = await endMessage.awaitMessageComponent({
+                filter: (interaction: any) => (interaction.customId === `${this.session.id}:submit:button`) && (interaction.user.id === this.session.user.id),
+                time: this.session.timeLimit
+            });
+
+            await buttonInteraction.showModal(modal);
+
+            let modalInteraction = await buttonInteraction.awaitModalSubmit({
+                filter: (interaction: any) => (interaction.customId === modal.custom_id) && (interaction.user.id === this.session.user.id),
+                time: this.session.timeLimit
+            });
+
+            let response = {
+                category: await modalInteraction.fields.getTextInputValue(`${this.session.id}:feedback_category`).trim().toLowerCase(),
+                feedback: await modalInteraction.fields.getTextInputValue(`${this.session.id}:feedback_comments`).trim().toLowerCase()
+            };
+
+            let embed = {
+                color: 0x66ff6b,
+                title: 'New Feedback',
+                fields: [
+                    { name: 'Category', value: response.category },
+                    { name: 'User', value: `${this.session.user.username} (${this.session.user.id})` },
+                    { name: 'Session Topic', value: this.session.topic },
+                    { name: 'Comments', value: response.feedback },
+                ],
+                footer: {
+                    text: `Session ID: ${this.session.id}`,
+                },
+                timestamp: new Date().toISOString()
+            }
+            const channel = await this.bot.client.channels.fetch('1576999675184025790') as TextChannel;
+            await channel.send({
+                embeds: [embed]
+            })
+        } catch (err: any) {
+            this.bot.logger.error(err);
+        }
+    };
+
     public async runTrivia() {
         await this.bot.db.models['Session'].insertOne(this.dbdoc);
         while (this.playing) {
             // End game if user exceeds the maximum score or questions
             // if ((this.session.maxScore && (this.session.score >= this.session.maxScore) || this.session.questionNumber > this.session.maxQuestions)) {
             if (this.session.questionNumber >= this.session.maxQuestions) {
-                await this.sendMessage({ color: 0xff4040, heading: 'Game Over', content: 'We\'re out of questions! Thanks for playing!'});
+                let endMessage = await this.sendMessage({ color: 0xff4040, heading: 'Game Over', content: 'We\'re out of questions! Thanks for playing!'});
                 this.endGame();
+                this.feedback(endMessage);
                 break;
             };
 
