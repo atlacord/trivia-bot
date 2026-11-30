@@ -4,7 +4,6 @@ import moment from 'moment';
 import 'moment-duration-format';
 //@ts-ignore
 import pkg from '../../../package.json';
-import * as lists from '../../lib/trivia/lists';
 
 export default class Info extends Command {
     public name         : string = 'info';
@@ -17,7 +16,6 @@ export default class Info extends Command {
     public options      : any    =  {};
 
     public async execute({ interaction, options }: CommandData): Promise<any> {
-        const trivialists: string[] = Object.keys(lists).sort();
         const duration = moment.duration(process.uptime()).format(' D [days], H [hrs], m [mins], s [secs]');
         let team = [];
         for (let i of this.config.developers) {
@@ -31,6 +29,9 @@ export default class Info extends Command {
             team.push(entry);
         }
 
+        const model = this.bot.db.models['Topic'];
+        const topics = await model.countDocuments();
+
         let embed = {
             title: this.config.name,
             color: 0xffe4a8,
@@ -43,7 +44,7 @@ export default class Info extends Command {
                 { name: 'Language',         value: 'TypeScript',                                                        inline: true },
                 { name: 'Library',          value: 'discord.js',                                                        inline: true },
                 { name: 'Servers',          value: this.client.guilds.cache.size.toString(),                            inline: true },
-                { name: 'Trivia Lists',     value: trivialists.length.toString(),                                       inline: true },
+                { name: 'Trivia Lists',     value: topics.toString(),                                       inline: true },
                 { name: 'Joined Discord',   value: `<t:${Math.floor(this.bot.user.createdAt.getTime() / 1000)}:D>`,     inline: false },
                 { name: 'Developers',       value: team.join(', '),                                                     inline: false }
             ],
