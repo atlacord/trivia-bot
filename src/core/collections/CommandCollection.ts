@@ -67,13 +67,17 @@ export class CommandCollection<K, V> extends Collection<K, V> {
         
         // Instantiate the command
         let command = new Command(this.bot);
-        this.bot.logger.debug(`[CommandCollection] Registering command ${command.name}`);
+        this.bot.logger.debug(`[CommandCollection] Loading command ${command.name}`);
         
         this.set(command.name, command); // Add to the command collection
         if (command.avatarGuild) {
+            this.bot.logger.debug(`[CommandCollection] Registering guild command ${command.name}`);
             this.guildCommands.push(command.slashMetadata()); // If command is marked for Avatar guild only, register separately
+            return;
         } else {
-        this.slashCommands.push(command.slashMetadata()); // Push command metadata to be registered as a slash command
+            this.bot.logger.debug(`[CommandCollection] Registering command ${command.name}`);
+            this.slashCommands.push(command.slashMetadata()); // Push command metadata to be registered as a slash command
+            return;
         }
     }
 
@@ -81,14 +85,18 @@ export class CommandCollection<K, V> extends Collection<K, V> {
      * Registers slash commands with Discord
      * @param commands An array of commands' metadata formatted as JSON objects
      */
-    async refreshSlashCommands(commands?: ApplicationCommand[]) {
+    async refreshSlashCommands(commands?: ApplicationCommand[], guildCommands?: ApplicationCommand[]) {
         if (!commands) {
             commands = this.slashCommands;
-        }
+        };
+        if (!guildCommands) {
+            guildCommands = this.guildCommands;
+        };
+        
         try {
             // Register all of the commands with Discord at once
             const data: any = await this.bot.restClient.put(Routes.applicationCommands(this.bot.client.user!.id), { body: commands });
-            const guildData: any = await this.bot.restClient.put(Routes.applicationGuildCommands(this.bot.client.user!.id, this.bot.config.avatarGuild), { body: commands });
+            const guildData: any = await this.bot.restClient.put(Routes.applicationGuildCommands(this.bot.client.user!.id, this.bot.config.avatarGuild), { body: guildCommands });
             this.bot.logger.debug(`[CommandCollection] Successfully loaded ${data.length} application commands.`)
             this.bot.logger.debug(`[CommandCollection] Successfully loaded ${guildData.length} guild commands.`)
         } catch (err) {
