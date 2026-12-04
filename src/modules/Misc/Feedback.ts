@@ -51,14 +51,13 @@ export default class Feedback extends Command {
     }
 
     public async execute({ interaction, options }: CommandData): Promise<any> {
-
             let response = {
                 category: interaction.options.getString('category', true),
                 feedback: interaction.options.getString('feedback', true)
             };
 
             let embed = {
-                color: 0x66ff6b,
+                color: this.bot.utils.getColor('green'),
                 title: 'New Feedback',
                 fields: [
                     { name: 'User', value: `${interaction.user.username} (${interaction.user.id})` },
@@ -70,10 +69,7 @@ export default class Feedback extends Command {
                 },
                 timestamp: new Date().toISOString()
             }
-            const channel = await this.bot.client.channels.fetch(this.config.logs.feedback) as TextChannel;
-            await channel.send({
-                embeds: [embed]
-            })
+        this.bot.webhooks.execute(this.bot.webhooks.channels.feedback, { embeds: [embed] });
         interaction.reply('Thanks! Your feedback has been sent to the developers. If you need further support, please join the [support server](https://discord.gg/avatar).');
     };
 }

@@ -34,7 +34,7 @@ export default class Info extends Command {
 
         let embed = {
             title: this.config.name,
-            color: 0xffe4a8,
+            color: this.bot.utils.getColor('lotus'),
             thumbnail: {
                 url: this.bot.user.avatarURL() as string
             },
