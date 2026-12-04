@@ -213,14 +213,14 @@ export default class TriviaSession {
         try {
             let buttonInteraction = await endMessage.awaitMessageComponent({
                 filter: (interaction: any) => (interaction.customId === `${this.session.id}:feedback:button`) && (interaction.user.id === this.session.user.id),
-                time: this.session.timeLimit
+                time: 60000
             });
 
             await buttonInteraction.showModal(modal);
 
             let modalInteraction = await buttonInteraction.awaitModalSubmit({
                 filter: (interaction: any) => (interaction.customId === modal.custom_id) && (interaction.user.id === this.session.user.id),
-                time: this.session.timeLimit
+                time: 60000
             });
 
             let response = {
@@ -229,7 +229,7 @@ export default class TriviaSession {
             };
 
             let embed = {
-                color: 0x66ff6b,
+                color: this.bot.utils.getColor('green'),
                 title: 'New Feedback',
                 fields: [
                     { name: 'Category', value: response.category },
@@ -258,11 +258,11 @@ export default class TriviaSession {
                 let endMessage = await this.sendMessage({},
                     {
                         type: 17,
-                        color: 0xff4040,
+                        accent_color: this.bot.utils.getColor('red'),
                         components: [
                             {
                                 type: 10,
-                                content: `## Game Over}`
+                                content: `## Game Over`
                             },
                             {
                                 type: 14,
@@ -317,7 +317,7 @@ export default class TriviaSession {
 
             let container: any = {
                 type: 17,
-                accent_color: 0xffe4a8,
+                accent_color: this.bot.utils.getColor('lotus'),
                 components: [
                     // Header
                     {
@@ -361,7 +361,12 @@ export default class TriviaSession {
             let topicComponent = {
                 type: 10,
                 content: `Topic: ${this.session.topic}`
-            }
+            };
+
+            let answerComponent = {
+                type: 10,
+                content: `-# You have 15 seconds to answer!`
+            };
 
             // Add image if the question has one
             if (this.session.currentQuestion.image) {
@@ -369,7 +374,7 @@ export default class TriviaSession {
             };
 
             // Finally, add the buttons
-            container.components.push(actionRow, topicComponent);
+            container.components.push(actionRow, topicComponent, answerComponent);
 
             let quizMessage = await this.sendMessage({}, container);
 
@@ -414,15 +419,15 @@ export default class TriviaSession {
                 if (this.checkAnswer(answer)) {
                     modalInteraction.deferUpdate();
                     this.session.score += 1000;
-                    await this.sendMessage({ color: 0x66ff6b, heading: 'Correct!', content: `You got it ${this.interaction.user.username}! **+1** to you.`});
+                    await this.sendMessage({ color: this.bot.utils.getColor('green'), heading: 'Correct!', content: `You got it ${this.interaction.user.username}! **+1** to you.`});
                     await new Promise(resolve => setTimeout(resolve, 5000));
                 } else {
                     modalInteraction.deferUpdate();
-                    await this.sendMessage({ color: 0xff4040, heading: 'Incorrect', content: `The correct answer is **${this.session.currentQuestion.answers[0]}**. ${failMessages[Math.floor(crypto.randomInt(0, failMessages.length))]}` });
+                    await this.sendMessage({ color: this.bot.utils.getColor('red'), heading: 'Incorrect', content: `The correct answer is **${this.session.currentQuestion.answers[0]}**. ${failMessages[Math.floor(crypto.randomInt(0, failMessages.length))]}` });
                     await new Promise(resolve => setTimeout(resolve, 5000));
                 }
             } catch {
-                await this.sendMessage({ color: 0xff4040, heading: 'Time\'s up!', content: `The correct answer was **${this.session.currentQuestion!.answers[0]}**. Moving on...`});
+                await this.sendMessage({ color: this.bot.utils.getColor('red'), heading: 'Time\'s up!', content: `The correct answer was **${this.session.currentQuestion!.answers[0]}**. Moving on...`});
                 await new Promise(resolve => setTimeout(resolve, 5000));
             }
         }
