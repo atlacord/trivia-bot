@@ -4,7 +4,7 @@ import { EventManager } from '../managers/EventManager';
 export default async function guildCreate(manager: EventManager, guild: Guild) {
     let owner = await manager.bot.client.users.fetch(guild.ownerId);
     let embed = {
-        color: 0x66ff6b,
+        color: manager.bot.utils.getColor('green'),
         title: 'Guild Create',
         thumbnail: {
             url: guild.iconURL()

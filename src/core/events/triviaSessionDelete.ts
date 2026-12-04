@@ -4,7 +4,7 @@ import { Session } from '../../lib/trivia/TriviaSession';
 
 export default async function triviaSessionDelete(manager: EventManager, session: Session, guild: Guild) {
     let embed = {
-        color: 0xff4040,
+        color: manager.bot.utils.getColor('red'),
         title: 'Trivia Session Deleted',
         fields: [
             { name: 'User', value: `${session.user.username} (${session.user.id}` },

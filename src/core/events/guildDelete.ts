@@ -4,7 +4,7 @@ import { EventManager } from '../managers/EventManager';
 export default async function guildDelete(manager: EventManager, guild: Guild) {
     let owner = await manager.bot.client.users.fetch(guild.ownerId);
     let embed = {
-        color: 0xff4040,
+        color: manager.bot.utils.getColor('red'),
         title: 'Guild Delete',
         thumbnail: {
             url: guild.iconURL()

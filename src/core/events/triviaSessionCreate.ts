@@ -4,7 +4,7 @@ import { Session } from '../../lib/trivia/TriviaSession';
 
 export default async function triviaSessionCreate(manager: EventManager, session: Session, guild: Guild) {
     let embed = {
-        color: 0x66ff6b,
+        color: manager.bot.utils.getColor('green'),
         title: 'Trivia Session Created',
         fields: [
             { name: 'User', value: `${session.user.username} (${session.user.id}` },
