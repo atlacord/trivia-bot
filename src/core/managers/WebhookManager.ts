@@ -27,7 +27,9 @@ export class WebhookManager {
 
         this._channels = {
             client: null,
-            session: null
+            session: null,
+            guild: null,
+            feedback: null
         };
 
         this.avatarURL = this.config.client.avatar || null;
@@ -46,6 +48,7 @@ export class WebhookManager {
         this._channels.client = await this.client.channels.fetch(this.config.logs.client);
         this._channels.session = await this.client.channels.fetch(this.config.logs.session);
         this._channels.guild = await this.client.channels.fetch(this.config.logs.guild);
+        this._channels.feedback = await this.client.channels.fetch(this.config.logs.feedback);
         return this._channels;
     };
 
