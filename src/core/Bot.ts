@@ -3,7 +3,7 @@ import config from './config';
 import { Logger } from '@atla/logger';
 import { CommandCollection } from './collections/CommandCollection';
 import { EventManager } from './managers/EventManager';
-import { Command } from '../lib/structures';
+import { Command, Utilities } from '../lib/structures';
 import { WebhookManager } from './managers/WebhookManager';
 import { DataStore } from './database';
 
@@ -17,6 +17,8 @@ export default class DiscordClient {
     private _restClient!: REST;
 
     public _logger: any;
+    public _utils: Utilities;
+
     public _db: DataStore;
 
     public user!: ClientUser;
@@ -63,6 +65,10 @@ export default class DiscordClient {
         return this._logger;
     }
 
+    get utils() {
+        return this._utils;
+    }
+
     get commands() {
         return this._commands;
     }
@@ -91,6 +97,8 @@ export default class DiscordClient {
         
         this._client = new Client(clientOptions);
         this._restClient = new REST(restOptions);
+
+        this._utils = new Utilities(this._client);
 
         let token = config.client.token;
         this._client.token = token;
@@ -134,7 +142,7 @@ export default class DiscordClient {
         // Link log channel to webhook manager
         await this.webhooks.initialize();
         let embed = {
-            color: 0x66ff6b,
+            color: this.utils.getColor('green'),
             title: 'Client Ready',
             thumbnail: {
                 url: this.client.user.avatarURL()
