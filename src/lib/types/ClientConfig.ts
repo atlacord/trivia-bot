@@ -31,5 +31,6 @@ export interface ClientConfig {
         session: string;
         guild: string;
         feedback: string;
+        errors: string;
     };
 }

@@ -43,7 +43,8 @@ const config: ClientConfig = {
         client: process.env.CLIENT_LOG,
         session: process.env.SESSION_LOG,
         guild: process.env.GUILD_LOG,
-        feedback: process.env.FEEDBACK_CHANNEL
+        feedback: process.env.FEEDBACK_CHANNEL,
+        errors: process.env.ERROR_CHANNEL
     }
 }
 

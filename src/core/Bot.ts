@@ -229,6 +229,6 @@ export default class DiscordClient {
         } catch (e) {
             this.logger.error(e);
         }
-        this.webhooks.execute(this.webhooks.channels.client, { embeds: [embed] });
+        this.webhooks.execute(this.webhooks.channels.error, { embeds: [embed] });
     };
 }
