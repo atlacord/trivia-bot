@@ -1,4 +1,4 @@
-import { ChatInputCommandInteraction, MessageFlags, ContainerComponent, InteractionReplyOptions, MessageComponent, TextChannel, User } from 'discord.js';
+import { ChatInputCommandInteraction, MessageFlags, ContainerComponent, InteractionReplyOptions, TextChannel, User } from 'discord.js';
 import crypto from 'crypto';
 import DiscordClient from '../../core/Bot';
 import { Document } from 'mongoose';
@@ -78,7 +78,7 @@ export default class TriviaSession {
         }
     };
 
-    public async sendMessage(options: any, components?: MessageComponent[]) {
+    public async sendMessage(options: any, components?: Record<string, unknown>) {
         let c;
         if (components) {
             c = components;
@@ -201,7 +201,7 @@ export default class TriviaSession {
                         type: 4,
                         custom_id: `${this.session.id}:feedback_comments`,
                         style: 2,
-                        min_length: 20,
+                        min_length: 10,
                         max_length: 4000,
                         placeholder: 'Write your feedback here.',
                         required: true
@@ -212,7 +212,7 @@ export default class TriviaSession {
 
         try {
             let buttonInteraction = await endMessage.awaitMessageComponent({
-                filter: (interaction: any) => (interaction.customId === `${this.session.id}:submit:button`) && (interaction.user.id === this.session.user.id),
+                filter: (interaction: any) => (interaction.customId === `${this.session.id}:feedback:button`) && (interaction.user.id === this.session.user.id),
                 time: this.session.timeLimit
             });
 
@@ -224,8 +224,8 @@ export default class TriviaSession {
             });
 
             let response = {
-                category: await modalInteraction.fields.getTextInputValue(`${this.session.id}:feedback_category`).trim().toLowerCase(),
-                feedback: await modalInteraction.fields.getTextInputValue(`${this.session.id}:feedback_comments`).trim().toLowerCase()
+                category: modalInteraction.fields.getStringSelectValues(`${this.session.id}:feedback_category`)[0],
+                feedback: modalInteraction.fields.getTextInputValue(`${this.session.id}:feedback_comments`).trim()
             };
 
             let embed = {
@@ -242,10 +242,8 @@ export default class TriviaSession {
                 },
                 timestamp: new Date().toISOString()
             }
-            const channel = await this.bot.client.channels.fetch('1576999675184025790') as TextChannel;
-            await channel.send({
-                embeds: [embed]
-            })
+            this.bot.webhooks.execute(this.bot.webhooks.channels.feedback, { embeds: [embed] });
+            await modalInteraction.reply('Thanks! Your feedback has been sent to the developers. If you need further support, please join the [support server](https://discord.gg/avatar).')
         } catch (err: any) {
             this.bot.logger.error(err);
         }
@@ -257,9 +255,47 @@ export default class TriviaSession {
             // End game if user exceeds the maximum score or questions
             // if ((this.session.maxScore && (this.session.score >= this.session.maxScore) || this.session.questionNumber > this.session.maxQuestions)) {
             if (this.session.questionNumber >= this.session.maxQuestions) {
-                let endMessage = await this.sendMessage({ color: 0xff4040, heading: 'Game Over', content: 'We\'re out of questions! Thanks for playing!'});
-                this.endGame();
+                let endMessage = await this.sendMessage({},
+                    {
+                        type: 17,
+                        color: 0xff4040,
+                        components: [
+                            {
+                                type: 10,
+                                content: `## Game Over}`
+                            },
+                            {
+                                type: 14,
+                                divider: true,
+                                spacing: 1
+                            },
+                            {
+                                type: 10,
+                                content: 'We\'re out of questions! Thanks for playing!'
+                            },
+                            {
+                                type: 1,
+                                components: [
+                                    {
+                                        type: 2,
+                                        style: 1,
+                                        custom_id: `${this.session.id}:feedback:button`,
+                                        label: 'Submit Feedback'
+                                    },
+                                    {
+                                        type: 2,
+                                        style: 3,
+                                        custom_id: `${this.session.id}:score:button`,
+                                        label: `Score: ${this.session.score}`,
+                                        disabled: true,
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                );
                 this.feedback(endMessage);
+                this.endGame();
                 break;
             };
 
